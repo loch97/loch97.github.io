@@ -65,7 +65,7 @@ h3::before{content:'▪';margin-right:8px}
 .panel p{color:var(--soft)}
 .panel b{color:var(--ink);font-weight:600}
 .panel .big{color:var(--ink);font-size:clamp(20px,2.6vw,28px);line-height:1.35;letter-spacing:-.02em}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:24px;font-size:15px}
+.cols{display:grid;gap:14px;margin-top:20px}
 a.panel>p+.pill{margin-top:20px}
 .stack{display:grid;gap:12px}
 .rows>div{display:grid;grid-template-columns:130px 1fr;gap:16px;padding:14px 0}
@@ -80,7 +80,7 @@ h1{font-size:clamp(40px,12vw,68px)}
 .column{order:3}
 main{padding:0 12px}
 section{padding-top:64px}
-.cols,footer{margin:64px 12px 0}
+footer{margin:64px 12px 0}
 }
 @media (max-width:520px){.rows>div{grid-template-columns:1fr;gap:2px}.graph text{font-size:22px}.graph tspan{font-size:12px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.pulse{display:none}.js section>*{opacity:1;translate:none}}
