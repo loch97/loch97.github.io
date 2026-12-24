@@ -58,12 +58,46 @@ footer{margin:0 2.7%;padding:0 0 20px;letter-spacing:.04em}
 button:hover{color:#fffb}dialog{background:white}dialog button:hover{color:#888}
 @media(max-width:740px){header{height:58px;align-items:center;padding:0;margin:0 5%}header span{display:none}header b{font-size:18px}h1{font-size:12vw;margin-top:6svh}#stage{--w:min(66vw,39svh)}footer{margin:0 5%;padding:12px 0}#controls{gap:14px}}
 .wash{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .72s}body{isolation:isolate}#track{max-width:52vw;overflow:auto;scrollbar-width:none}#track button{flex:none}.cover em{overflow-wrap:anywhere;max-height:70%;overflow:hidden}#about a{color:#051daa}
+.plus{margin-left:auto;margin-right:10px;font-size:14px;border:1px solid #fff6;border-radius:22px;padding:7px 14px}
+.plus:hover{background:#fff;color:#161616}
+#studio{font:14px/1.6 Inter,Arial;color:#15161a;padding:28px;max-height:90dvh}
+#studio h2{font:36px/1.1 Inter;letter-spacing:-.06em;margin:18px 0}
+#studio small{font:11px/1.6 monospace;color:#575d6d}#studio a{color:#051daa;text-decoration:none}
+#studio .batch{display:grid;gap:6px;padding:14px;background:#f3f5fa;border-radius:6px}
+#studio input{box-sizing:border-box;min-width:0;width:100%;padding:8px;font:16px Inter;background:white;border:1px solid #ccd1dd;border-radius:4px}
+#studio #goUpload{background:#051daa;color:white;display:block;margin:16px 0;padding:13px;border-radius:6px;text-align:center}
+.links{display:flex;justify-content:space-between;margin-top:18px;border-top:1px solid #ddd;padding-top:14px;font-size:13px}
+@media(max-width:480px){.plus{font-size:12px;padding:6px 9px;margin-right:0}header>button{font-size:13px}header b{font-size:16px}#studio{padding:21px}}
 </style>
-<header><b>Junjie Wu</b><span>PHOTOGRAPHY</span><button onclick="about.showModal()">About ↗</button></header>
+<header><b>Junjie Wu</b><span>PHOTOGRAPHY</span><button class="plus" onclick="batchLink();studio.showModal()">＋ Upload</button><button onclick="about.showModal()">About ↗</button></header>
 <h1>Photo <span>Journal</span></h1>
 <div id="stage" class="start"></div>
 <div id="controls"><button aria-label="Previous card" onclick="moveByCard(-1)">←</button><div id="track"></div><button aria-label="Next card" onclick="moveByCard(1)">→</button></div>
 <footer><span id="count" aria-live="polite"></span><span id="dateText"></span></footer>
+<dialog id="studio" aria-labelledby="studioTitle">
+<button aria-label="Close" onclick="studio.close()">×</button>
+<small>JUNJIE WU　/　OWNER ONLY</small>
+<h2 id="studioTitle">Upload photos</h2>
+<p>使用有私库写入权限的 GitHub 账号登录。原图保存在私库，处理后的照片和日期会公开。</p>
+<div class="batch"><label for="batchDate">补填拍摄日期　<small>可选</small></label>
+<input id="batchDate" type="date">
+<small>仅用于本批没有 EXIF 拍摄时间的照片。留空时，这些照片会暂缓发布。</small></div>
+<a id="goUpload" target="_blank" rel="noopener noreferrer">在 GitHub 选择照片　↗</a>
+<p>点击新页面底部的 <b>Attach binaries</b>，选好图片并等上传完成，再点 <b>Publish release</b>。保留预填的 Tag。</p>
+<small>JPEG · PNG · WEBP · HEIC · AVIF<br>每张 ≤ 256 MiB，最多 1.5 亿像素</small>
+<div class="links"><a href="https://github.com/loch97/photo-journal/actions" target="_blank" rel="noopener">处理进度 ↗</a><a href="https://github.com/loch97/photo-journal/edit/main/metadata.json" target="_blank" rel="noopener">编辑日期和标签 ↗</a></div>
+</dialog>
+<script>
+function batchLink(){
+ const date=document.getElementById('batchDate').value
+ const tag='album-'+(date?date+'-':'')+crypto.randomUUID().slice(0,12)
+ const query=new URLSearchParams({tag,title:'Photo Journal · '+(date||new Date().toISOString().slice(0,10)),target:'main'})
+ document.getElementById('goUpload').href='https://github.com/loch97/photo-journal/releases/new?'+query
+}
+document.getElementById('batchDate').oninput=batchLink
+document.getElementById('goUpload').onclick=()=>setTimeout(batchLink,200)
+document.getElementById('studio').onclose=()=>document.getElementById('batchDate').value=''
+</script>
 <dialog id="about"><button onclick="about.close()" aria-label="Close">×</button><h2>Junjie Wu</h2>Based in Trento, Italy. A journal of places and passing moments, kept in the order they were photographed.<p>Preview photographs from Unsplash. Dates are illustrative.</p></dialog>
 <dialog id="viewer"><article><span id="counter"></span><button aria-label="Close" onclick="viewer.close()">×</button></article><img id="large"><article><button aria-label="Previous" onclick="show(pos-1)">←</button><span id="caption"></span><button aria-label="Next" onclick="show(pos+1)">→</button></article></dialog>
 <script src="themes.js"></script>
@@ -115,7 +149,7 @@ stage.onpointerdown=e=>{blocked=false;startX=e.clientX}
 stage.onpointercancel=()=>startX=null
 stage.onpointerup=e=>{if(startX!=null&&Math.abs(e.clientX-startX)>35){blocked=true;moveByCard(e.clientX<startX?1:-1);setTimeout(()=>blocked=false,300)}startX=null}
 stage.onwheel=e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){e.preventDefault();if(Date.now()-lastWheel>440){moveByCard(Math.sign(e.deltaX));lastWheel=Date.now()}}}
-document.addEventListener('keydown',e=>{if(!photos||viewer.open||about.open||e.target.tagName==='SELECT')return;if(e.key==='ArrowRight'||e.key==='ArrowLeft')moveByCard(e.key==='ArrowRight'?1:-1)})
+document.addEventListener('keydown',e=>{if(!photos||viewer.open||about.open||studio.open||e.target.tagName==='SELECT')return;if(e.key==='ArrowRight'||e.key==='ArrowLeft')moveByCard(e.key==='ArrowRight'?1:-1)})
 viewer.onclose=()=>{focusIndex=pos;arrange()}
 async function init(){
  const response=await fetch('./photos.json')
