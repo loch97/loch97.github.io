@@ -81,8 +81,24 @@ button:hover{color:#fffb}dialog{background:white}dialog button:hover{color:#888}
 .wash:after{content:'';position:absolute;inset:0;opacity:.055;background:var(--pattern);background-size:var(--tile);mask-image:linear-gradient(115deg,black,transparent 48%,#0009)}
 @media(max-width:740px){#track{width:calc(100vw - 150px)}#controls>button{width:44px;height:44px}}
 @media(prefers-reduced-motion:reduce){.wash,.cover{transition:none!important}}
+#studio{width:min(440px,94vw);max-width:94vw;overscroll-behavior:contain}
+#studio h2{margin:12px 0 16px}
+.studioTabs,.selection{display:flex;align-items:center;justify-content:space-between;margin:10px 0;gap:8px}
+.studioTabs button{flex:1;justify-content:center;padding:9px 0;border-radius:20px;background:#eef0f6}
+.studioTabs [aria-pressed=true]{color:white;background:#15161a}
+#newFields input{margin:5px 0}
+#studio #clearPlace{width:auto;vertical-align:middle;margin-right:6px}
+#placeGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;max-height:30dvh;overflow:auto}
+#placeGrid button{position:relative;display:block;overflow:hidden;border-radius:4px;color:white}
+#placeGrid img{aspect-ratio:1.2;object-fit:cover}
+#placeGrid span{position:absolute;bottom:0;left:0;right:0;font:11px/1.6 Inter;padding:4px;text-align:left;background:#0009;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#placeGrid [aria-pressed=true]:after{content:'✓';position:absolute;inset:0;text-align:right;padding:4px 8px;box-shadow:inset 0 0 0 3px #79edcf;background:#041e5b55;font-weight:bold}
+#studio #goUpload:not([href]),#placeGrid button:disabled{opacity:.42;pointer-events:none}
+#caption{display:grid;text-align:center;gap:5px;overflow-wrap:anywhere}
+#caption small{color:white;font:14px Inter}
+#viewer img{height:min(74dvh,calc(100dvh - 156px))}
 </style>
-<header><b>Loch</b><span>PHOTOGRAPHY</span><button class="plus" onclick="batchLink();studio.showModal()">＋ Upload</button><button onclick="about.showModal()">About ↗</button></header>
+<header><b>Loch</b><span>PHOTOGRAPHY</span><button class="plus" onclick="openStudio()">＋ Upload</button><button onclick="about.showModal()">About ↗</button></header>
 <h1>Photo <span>Journal</span></h1>
 <div id="stage" class="start"></div>
 <div id="controls"><button aria-label="Previous card" onclick="moveByCard(-1)">←</button><div id="track" role="slider" aria-label="Browse photographs" tabindex="0" aria-valuemin="1" aria-valuenow="1"><canvas id="ruler" aria-hidden="true"></canvas><output id="scrubTip" aria-hidden="true"></output></div><button aria-label="Next card" onclick="moveByCard(1)">→</button></div>
@@ -90,33 +106,100 @@ button:hover{color:#fffb}dialog{background:white}dialog button:hover{color:#888}
 <dialog id="studio" aria-labelledby="studioTitle">
 <button aria-label="Close" onclick="studio.close()">×</button>
 <small>Loch　/　OWNER ONLY</small>
-<h2 id="studioTitle">Upload photos</h2>
-<p>使用有私库写入权限的 GitHub 账号登录。原图保存在私库，处理后的照片和日期会公开。</p>
-<div class="batch"><label for="batchDate">补填拍摄日期　<small>可选</small></label>
+<h2 id="studioTitle">Photo studio</h2>
+<div class="studioTabs"><button id="newTab" aria-pressed="true" onclick="setMode(false)">上传新照片</button><button id="editTab" aria-pressed="false" onclick="setMode(true)">标注已有照片</button></div>
+<div class="batch">
+<label for="placeName">拍摄地点　<small>公开显示 · 可选</small></label>
+<input id="placeName" type="text" maxlength="80" placeholder="城市或地区，例如 Göteborg, Sweden" autocomplete="off">
+<div id="newFields">
+<label for="batchDate">补填拍摄日期　<small>可选</small></label>
 <input id="batchDate" type="date">
-<small>仅用于本批没有 EXIF 拍摄时间的照片。留空时，这些照片会暂缓发布。</small></div>
+<small>地点用于整批照片。日期只补充缺失的 EXIF 拍摄时间。</small>
+</div>
+<div id="editFields" hidden>
+<label><input id="clearPlace" type="checkbox">移除已选照片的地点</label>
+<div class="selection"><span id="selectedCount"></span><button onclick="selectAllPlaces()" id="selectAll">全选</button></div>
+<div id="placeGrid"></div>
+</div>
+</div>
 <a id="goUpload" target="_blank" rel="noopener noreferrer">在 GitHub 选择照片　↗</a>
-<p>点击新页面底部的 <b>Attach binaries</b>，选好图片并等上传完成，再点 <b>Publish release</b>。保留预填的 Tag。</p>
-<small>JPEG · PNG · WEBP · HEIC · AVIF<br>每张 ≤ 256 MiB，最多 1.5 亿像素</small>
+<div id="newHelp"><p>点击 GitHub 页面底部的 <b>Attach binaries</b>，上传完成后点 <b>Publish release</b>。保留预填的 Tag 和正文。</p>
+<small>JPEG · PNG · WEBP · HEIC · AVIF　≤ 256 MiB / 张</small></div>
+<p id="editHelp" hidden>勾选同一地点的照片，在 GitHub 核对预填内容并点 <b>Publish release</b>。无需上传附件。最多选 40 张。</p>
+<small>仅私库授权账号可提交。原图保持私有，请勿填写私人地址。</small>
 <div class="links"><a href="https://github.com/loch97/photo-journal/actions" target="_blank" rel="noopener">处理进度 ↗</a><a href="https://github.com/loch97/photo-journal/edit/main/metadata.json" target="_blank" rel="noopener">编辑日期和标签 ↗</a></div>
 </dialog>
 <script>
+let editing=false,selected=new Set(),sessionTag
+function resetTag(){sessionTag=crypto.randomUUID().slice(0,12)}
 function batchLink(){
- const date=document.getElementById('batchDate').value
- const tag='album-'+(date?date+'-':'')+crypto.randomUUID().slice(0,12)
- const query=new URLSearchParams({tag,title:'Photo Journal · '+(date||new Date().toISOString().slice(0,10)),target:'main'})
- document.getElementById('goUpload').href='https://github.com/loch97/photo-journal/releases/new?'+query
+ if(!sessionTag)resetTag()
+ const date=batchDate.value
+ const place=placeName.value.trim()
+ const remove=editing&&clearPlace.checked
+ const tag=editing?'places-'+sessionTag:'album-'+(date?date+'-':'')+sessionTag
+ const title=editing?'Photo Journal · '+(remove?'Clear location':place):'Photo Journal · '+(date||new Date().toISOString().slice(0,10))
+ const query=new URLSearchParams({tag,title,target:'main'})
+ if(remove||place)query.set('body','Loch-Place: '+(remove?'--':place)+(editing?'\n'+[...selected].map(j=>records[j].file.slice(2,-5)).join('\n'):''))
+ const disabled=editing&&(!selected.size||(!place&&!remove))||(!remove&&place==='--')
+ goUpload.textContent=editing?'在 GitHub 确认标注　↗':'在 GitHub 选择照片　↗'
+ if(disabled)goUpload.removeAttribute('href')
+ else goUpload.href='https://github.com/loch97/photo-journal/releases/new?'+query
+ selectedCount.textContent='已选 '+selected.size+' 张'
+ selectAll.textContent=selected.size?'清空选择':'选择前 40 张'
+ if(!selected.size&&records?.length<=40)selectAll.textContent='全选'
 }
-document.getElementById('batchDate').oninput=batchLink
-document.getElementById('goUpload').onclick=()=>setTimeout(batchLink,200)
-document.getElementById('studio').onclose=()=>document.getElementById('batchDate').value=''
+function refreshPlaces(){
+ for(const [j,btn] of [...placeGrid.children].entries()){
+   btn.setAttribute('aria-pressed',selected.has(j))
+   btn.disabled=!selected.has(j)&&selected.size>=40
+ }
+ batchLink()
+}
+function selectAllPlaces(){
+ selected=selected.size?new Set():new Set(records.slice(0,40).map((_,i)=>i))
+ refreshPlaces()
+}
+function setMode(edit){
+ editing=edit
+ newFields.hidden=newHelp.hidden=edit
+ editFields.hidden=editHelp.hidden=!edit
+ newTab.setAttribute('aria-pressed',!edit);editTab.setAttribute('aria-pressed',edit)
+ placeName.disabled=edit&&clearPlace.checked
+ if(edit&&!placeGrid.children.length){
+   records.forEach((row,j)=>{
+     const btn=document.createElement('button'),img=new Image(),label=document.createElement('span')
+     img.alt='';img.loading='lazy';img.src=row.file
+     label.textContent=pad(j+1)+(row.location?' · '+row.location:'')
+     btn.title=row.date+' '+(row.location||'')
+     btn.append(img,label)
+     btn.onclick=()=>{if(selected.has(j))selected.delete(j);else selected.add(j);refreshPlaces()}
+     placeGrid.append(btn)
+   })
+ }
+ refreshPlaces()
+}
+function openStudio(){
+ resetTag();selected.clear();editTab.disabled=!records?.length
+ setMode(false);studio.showModal()
+}
+batchDate.oninput=placeName.oninput=batchLink
+clearPlace.onchange=()=>{placeName.disabled=clearPlace.checked;batchLink()}
+goUpload.onclick=()=>setTimeout(()=>{resetTag();batchLink()},250)
+studio.onclose=()=>{batchDate.value=placeName.value='';clearPlace.checked=false;placeName.disabled=false}
 </script>
 <dialog id="about"><button onclick="about.close()" aria-label="Close">×</button><h2>Loch</h2>A photo journal of places and passing moments. Newest first.</dialog>
 <dialog id="viewer"><article><span id="counter"></span><button aria-label="Close" onclick="viewer.close()">×</button></article><img id="large"><article><button aria-label="Previous" onclick="show(pos-1)">←</button><span id="caption"></span><button aria-label="Next" onclick="show(pos+1)">→</button></article></dialog>
 <script src="themes.js?v=3"></script>
 <script>
 let photos,records,pos,x
-function show(j){pos=(j+photos.length)%photos.length;let [id,title,date]=photos[pos];large.src=id;large.alt=title;counter.textContent=(pos+1)+' / '+photos.length;caption.textContent=title+'  ·  '+date;if(!viewer.open)viewer.showModal()}
+function show(j){pos=(j+photos.length)%photos.length;let [id,title,date]=photos[pos];large.src=id;large.alt=title;counter.textContent=(pos+1)+' / '+photos.length;caption.textContent=title+'  ·  '+date;
+ if(records[pos].location){
+   const locationLine=document.createElement('small')
+   locationLine.textContent=records[pos].location
+   caption.append(locationLine)
+ }
+ if(!viewer.open)viewer.showModal()}
 viewer.onkeydown=e=>{if(e.key==='ArrowRight')show(pos+1);if(e.key==='ArrowLeft')show(pos-1)}
 large.ontouchstart=e=>x=e.touches[0].clientX
 large.ontouchend=e=>{let dx=e.changedTouches[0].clientX-x;if(Math.abs(dx)>55)show(pos-Math.sign(dx))}
