@@ -68,11 +68,27 @@ button:hover{color:#fffb}dialog{background:white}dialog button:hover{color:#888}
 #studio #goUpload{background:#051daa;color:white;display:block;margin:16px 0;padding:13px;border-radius:6px;text-align:center}
 .links{display:flex;justify-content:space-between;margin-top:18px;border-top:1px solid #ddd;padding-top:14px;font-size:13px}
 @media(max-width:480px){.plus{font-size:12px;padding:6px 9px;margin-right:0}header>button{font-size:13px}header b{font-size:16px}#studio{padding:21px}}
+#track{width:min(54vw,540px);max-width:calc(100vw - 150px);height:52px;position:relative;overflow:visible;touch-action:none;user-select:none;cursor:grab;-webkit-tap-highlight-color:transparent}
+#track:focus-visible{outline:2px solid white;outline-offset:3px;border-radius:6px}
+#track:active{cursor:grabbing}
+#ruler{position:absolute;inset:0 9px;pointer-events:none}
+#ruler:before,#ruler:after{content:'';position:absolute;left:0;right:-1px;top:17px;height:18px;background:linear-gradient(90deg,white 1.5px,transparent 1.5px) 0 center/var(--spacing) 100%;opacity:.39;border-right:1px solid white}
+#ruler:after{clip-path:inset(0 calc(100% - var(--at)) 0 0);opacity:.88}
+#needle{position:absolute;top:8px;left:var(--at);width:5px;height:36px;border-radius:5px;transform:translateX(-50%);background:white;box-shadow:0 0 10px #fff5;transition:left .2s}
+#scrubTip{display:none;position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);white-space:nowrap;font:12px monospace;background:#10121eee;color:white;padding:8px 13px;border-radius:18px;pointer-events:none}
+.scrubbing #scrubTip,#track:focus-visible #scrubTip{display:block}
+.scrubbing #needle{transition:none;width:7px}
+.scrubbing .cover{transition:transform .09s ease-out,opacity .08s}
+.scrubbing .cover em,.scrubbing .cover span{transition:none}
+.scrubbing .cover:hover{translate:0}
+.wash:after{content:'';position:absolute;inset:0;opacity:.055;background:var(--pattern);background-size:var(--tile);mask-image:linear-gradient(115deg,black,transparent 48%,#0009)}
+@media(max-width:740px){#track{width:calc(100vw - 150px)}#controls>button{width:44px;height:44px}}
+@media(prefers-reduced-motion:reduce){#needle,.wash,.cover{transition:none!important}}
 </style>
 <header><b>Junjie Wu</b><span>PHOTOGRAPHY</span><button class="plus" onclick="batchLink();studio.showModal()">＋ Upload</button><button onclick="about.showModal()">About ↗</button></header>
 <h1>Photo <span>Journal</span></h1>
 <div id="stage" class="start"></div>
-<div id="controls"><button aria-label="Previous card" onclick="moveByCard(-1)">←</button><div id="track"></div><button aria-label="Next card" onclick="moveByCard(1)">→</button></div>
+<div id="controls"><button aria-label="Previous card" onclick="moveByCard(-1)">←</button><div id="track" role="slider" aria-label="Browse photographs" tabindex="0" aria-valuemin="1" aria-valuenow="1"><div id="ruler"><i id="needle"></i></div><output id="scrubTip" aria-hidden="true"></output></div><button aria-label="Next card" onclick="moveByCard(1)">→</button></div>
 <footer><span id="count" aria-live="polite"></span><span id="dateText"></span></footer>
 <dialog id="studio" aria-labelledby="studioTitle">
 <button aria-label="Close" onclick="studio.close()">×</button>
@@ -100,7 +116,7 @@ document.getElementById('studio').onclose=()=>document.getElementById('batchDate
 </script>
 <dialog id="about"><button onclick="about.close()" aria-label="Close">×</button><h2>Junjie Wu</h2>Based in Trento, Italy. A journal of places and passing moments, kept in the order they were photographed.</dialog>
 <dialog id="viewer"><article><span id="counter"></span><button aria-label="Close" onclick="viewer.close()">×</button></article><img id="large"><article><button aria-label="Previous" onclick="show(pos-1)">←</button><span id="caption"></span><button aria-label="Next" onclick="show(pos+1)">→</button></article></dialog>
-<script src="themes.js"></script>
+<script src="themes.js?v=3"></script>
 <script>
 let photos,records,pos,x
 function show(j){pos=(j+photos.length)%photos.length;let [id,title,date]=photos[pos];large.src=id;large.alt=title;counter.textContent=(pos+1)+' / '+photos.length;caption.textContent=title+'  ·  '+date;if(!viewer.open)viewer.showModal()}
@@ -109,39 +125,83 @@ large.ontouchstart=e=>x=e.touches[0].clientX
 large.ontouchend=e=>{let dx=e.changedTouches[0].clientX-x;if(Math.abs(dx)>55)show(pos-Math.sign(dx))}
 let focusIndex=0,startX,blocked=false,lastWheel=0
 const pad=n=>String(n).padStart(2,'0')
+let scrubbing=false,paintTimer
+function seek(clientX){
+ const box=track.getBoundingClientRect()
+ const fraction=Math.max(0,Math.min(1,(clientX-box.left-9)/Math.max(1,box.width-18)))
+ const next=Math.round(fraction*(photos.length-1))
+ if(next!==focusIndex){focusIndex=next;arrange()}
+}
+track.onpointerdown=e=>{
+ if(!photos?.length||e.button!==0||!e.isPrimary)return
+ track.focus({preventScroll:true})
+ track.setPointerCapture(e.pointerId)
+ scrubbing=true
+ document.body.classList.add('scrubbing')
+ seek(e.clientX)
+}
+track.onpointermove=e=>{if(track.hasPointerCapture(e.pointerId))seek(e.clientX)}
+track.onpointerup=e=>{if(track.hasPointerCapture(e.pointerId))seek(e.clientX)}
+track.onlostpointercapture=()=>{
+ scrubbing=false
+ document.body.classList.remove('scrubbing')
+ arrange()
+}
+track.onkeydown=e=>{
+ if(!photos?.length)return
+ const last=photos.length-1,skip=Math.max(1,Math.round(photos.length/10))
+ const keys={Home:0,End:last,PageUp:focusIndex+skip,PageDown:focusIndex-skip,ArrowRight:focusIndex+1,ArrowUp:focusIndex+1,ArrowDown:focusIndex-1,ArrowLeft:focusIndex-1}
+ if(!Object.hasOwn(keys,e.key))return
+ e.preventDefault();e.stopPropagation()
+ focusIndex=Math.max(0,Math.min(last,keys[e.key]));arrange()
+}
 function build(){
-for(const [j,[file,title,date]] of photos.entries()){
-  const card=document.createElement('button')
-  card.className='cover'
-  card.setAttribute('aria-label',title)
-  card.onclick=()=>choose(j)
-  card.innerHTML='<img alt="" draggable="false"><small>№ '+pad(j+1)+'<b>◻</b></small><em></em><span></span>'
-  card.firstChild.src=file;card.firstChild.loading=j<5||j>=photos.length-4?"eager":"lazy"
-  card.querySelector('em').textContent=title
-  card.querySelector('span').textContent=date
-  stage.append(card)
-  const tick=document.createElement('button')
-  tick.title=title
-  tick.setAttribute('aria-label',title)
-  tick.onclick=()=>{focusIndex=j;arrange()}
-  track.append(tick)
+ track.setAttribute('aria-valuemax',photos.length)
+ track.style.setProperty('--spacing',100/Math.max(1,Math.min(64,photos.length-1))+'%')
+ arrange()
 }
-arrange()
+function createCover(j){
+ const [file,title,date]=photos[j]
+ const card=document.createElement('button')
+ card.className='cover'
+ card.setAttribute('aria-label',title)
+ card.onclick=()=>choose(j)
+ card.innerHTML='<img alt="" draggable="false"><small>№ '+pad(j+1)+'<b>◻</b></small><em></em><span></span>'
+ card.querySelector('em').textContent=title
+ card.querySelector('span').textContent=date
+ stage.append(card)
+ return card
 }
+const covers=new Map()
 function arrange(){
-let [id,title,date]=photos[focusIndex]
-stage.children[focusIndex].firstChild.loading='eager';paint(records[focusIndex],stage.children[focusIndex].firstChild)
-track.scrollLeft=focusIndex*track.scrollWidth/photos.length-track.clientWidth/2
-count.textContent=pad(focusIndex+1)+' / '+pad(photos.length)
-dateText.textContent=date
-
-Array.from(stage.children).forEach((el,j)=>{
-let n=photos.length,h=Math.floor(n/2),d=(j-focusIndex+n+h)%n-h,a=Math.abs(d),s=Math.sign(d)
-el.style.cssText='--x:'+s*(a?30+27*a:0)+'%;--y:'+Math.min(35,a*5+a*a*.52)+'%;--angle:'+d*5+'deg;--s:'+(1-a*.064)+';z-index:'+(10-a)+';opacity:'+(a>4?0:1)
-el.classList.toggle("side",a>0);el.classList.toggle("right",d>0)
-if(a<=4)el.firstChild.loading='eager';el.inert=a>4;el.tabIndex=a? -1:0
-track.children[j].classList.toggle('active',!a)
-})
+ const n=photos.length,date=photos[focusIndex][2]
+ const ratio=n===1 ? 0.5:focusIndex/(n-1)
+ track.style.setProperty('--at',(ratio*100)+'%')
+ track.setAttribute('aria-valuenow',focusIndex+1)
+ track.setAttribute('aria-valuetext',(focusIndex+1)+' of '+n+', '+date)
+ count.textContent=pad(focusIndex+1)+' / '+pad(n)
+ dateText.textContent=date
+ scrubTip.textContent=pad(focusIndex+1)+' / '+pad(n)+' · '+date
+ const range=Math.min(5,Math.floor(n/2)),active=new Set()
+ for(let d=-range;d<=Math.min(range,Math.floor((n-1)/2));d++){
+   const j=(focusIndex+d+n)%n,a=Math.abs(d)
+   active.add(j)
+   if(!covers.has(j))covers.set(j,createCover(j))
+   const el=covers.get(j)
+   el.style.cssText='--x:'+Math.sign(d)*(a?30+27*a:0)+'%;--y:'+Math.min(35,a*5+a*a*.52)+'%;--angle:'+d*5+'deg;--s:'+(1-a*.064)+';z-index:'+(10-a)+';opacity:'+(a>4?0:1)
+   el.classList.toggle('side',a>0);el.classList.toggle('right',d>0)
+   el.inert=a>4;el.tabIndex=a?-1:0
+ }
+ for(const [j,el] of covers)if(!active.has(j)){el.remove();covers.delete(j)}
+ const center=covers.get(focusIndex).firstChild
+ center.fetchPriority='high'
+ if(!center.hasAttribute('src'))center.src=photos[focusIndex][0]
+ clearTimeout(paintTimer)
+ const update=()=>{
+   for(const [j,card] of covers)if(!card.firstChild.hasAttribute('src'))card.firstChild.src=photos[j][0]
+   paint(records[focusIndex],center)
+ }
+ if(scrubbing)paintTimer=setTimeout(update,95);else update()
 }
 function moveByCard(d){focusIndex=(focusIndex+d+photos.length)%photos.length;arrange()}
 function choose(j){if(blocked)return;if(j===focusIndex)show(j);else{focusIndex=j;arrange()}}
@@ -152,7 +212,7 @@ stage.onwheel=e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){e.preventDefault();i
 document.addEventListener('keydown',e=>{if(!photos||viewer.open||about.open||studio.open||e.target.tagName==='SELECT')return;if(e.key==='ArrowRight'||e.key==='ArrowLeft')moveByCard(e.key==='ArrowRight'?1:-1)})
 viewer.onclose=()=>{focusIndex=pos;arrange()}
 async function init(){
- const response=await fetch('./photos.json')
+ const response=await fetch('./photos.json',{cache:'no-cache'})
  records=await response.json()
  if(!records.length){stage.classList.remove('start');stage.style.cssText='display:grid;place-items:center';stage.textContent='No photographs yet';controls.hidden=true;return}
  records.sort((a,b)=>b.date.localeCompare(a.date))

@@ -28,15 +28,16 @@ function sample(img){
   const g=c.getContext('2d')
   g.drawImage(img,0,0,24,24)
   const data=g.getImageData(0,0,24,24).data
-  let x=0,y=0,total=0
+  let x=0,y=0,total=0,light=0
   for(let i=0;i<data.length;i+=4){
     const [r,g,b,a]=data.subarray(i,i+4)
     if(a<128)continue
-    x+=2*r-g-b;y+=Math.sqrt(3)*(g-b);total++
+    x+=2*r-g-b;y+=Math.sqrt(3)*(g-b);total++;light+=.2126*r+.7152*g+.0722*b
   }
-  if(Math.hypot(x,y)<total*16||!total)return themes.mono
+  const dark=light/Math.max(total,1)<108
+  if(Math.hypot(x,y)<total*16||!total)return dark?['#101421','#4a5269','mist']:['#191c24','#414550','mist']
   const h=Math.round(Math.atan2(y,x)*180/Math.PI)
-  return ['hsl('+h+' 68% 21%)','hsl('+(h+24)+' 65% 32%)','mist']
+  return dark?['hsl('+h+' 65% 13%)','hsl('+(h+29)+' 69% 39%)','mist']:['hsl('+h+' 68% 21%)','hsl('+(h+24)+' 65% 33%)','mist']
 }
 let ticket=0
 async function paint(photo,img){
@@ -48,8 +49,16 @@ async function paint(photo,img){
   }
   if(ticket!==current)return
   const [base,accent,type]=colors
+  const key=[...photo.file].reduce((v,ch)=>(Math.imul(v,31)+ch.charCodeAt(0))>>>0,7)
+  const anchor=(key%2?18:82)+'% '+(30+key%34)+'%'
+  const patterns=[
+    ['radial-gradient(circle,#fff 1px,transparent 1.3px)','19px 19px'],
+    ['repeating-radial-gradient(ellipse at '+anchor+',transparent 0 26px,#fff 27px,transparent 28px)','100% 100%'],
+    ['repeating-linear-gradient(125deg,#fff 0 1px,transparent 1px 24px)','100% 100%'],
+    ['linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px)','52px 52px']
+  ]
   const fills={
-    mist:'radial-gradient(ellipse at 50% 68%,'+accent+',transparent 71%)',
+    mist:'radial-gradient(ellipse at '+anchor+','+accent+',transparent 71%)',
     horizon:'linear-gradient(180deg,transparent 15%,'+accent+' 62%,transparent 100%)',
     glow:'radial-gradient(ellipse at 73% 80%,'+accent+',transparent 77%)',
     slope:'linear-gradient(125deg,'+accent+',transparent 65%)',
@@ -57,6 +66,9 @@ async function paint(photo,img){
   }
   const layer=document.createElement('div')
   layer.className='wash'
+  const [pattern,size]=patterns[(key>>>4)%patterns.length]
+  layer.style.setProperty('--pattern',type==='flat'?'none':pattern)
+  layer.style.setProperty('--tile',size)
   layer.style.background=fills[type]+' '+base
   document.body.style.setProperty('--bg',base)
   document.body.dataset.theme=name||'auto'
