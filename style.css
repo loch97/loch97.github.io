@@ -1,0 +1,31 @@
+:root{--bg:#fbfbfc;--fg:#15171c;--muted:#626875;--line:#e3e5ea;--card:#fff;--accent:#2556e8;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#0b0d12;--fg:#e8eaf0;--muted:#9097a6;--line:#232733;--card:#11141b;--accent:#6b93ff}}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--fg);font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:0 24px}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.label{font:500 12px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+nav{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px 24px;padding:24px 0;font-size:14px}
+nav a{color:var(--muted)}
+header{position:relative;padding:72px 0 64px}
+h1{font-size:clamp(44px,10vw,76px);line-height:1.05;letter-spacing:-.035em;margin:12px 0 20px}
+.lead{font-size:20px;line-height:1.5;max-width:30em;color:var(--muted)}
+.links{display:flex;gap:24px;margin-top:24px}
+header>*:not(.graph){position:relative}
+.graph{position:absolute;right:-20px;top:0;width:340px;max-width:60%;fill:var(--accent);opacity:.28;pointer-events:none}
+.graph path{fill:none;stroke:var(--accent);stroke-width:1}
+section{border-top:1px solid var(--line);padding:40px 0}
+h2.label{margin-bottom:20px}
+section>p+p{margin-top:14px}
+.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px;color:var(--fg)}
+.card+.card{margin-top:14px}
+.card:hover{border-color:var(--accent);text-decoration:none}
+.card h3{font-size:18px;line-height:1.4;margin:6px 0}
+.card p{font-size:14px;color:var(--muted)}
+ul{list-style:none}
+li{display:grid;grid-template-columns:130px 1fr;gap:16px}
+li+li{margin-top:20px}
+footer{border-top:1px solid var(--line);padding:28px 0 48px}
+@media (max-width:520px){header{padding:40px 0 48px}li{grid-template-columns:1fr;gap:2px}.graph{opacity:.16}}
