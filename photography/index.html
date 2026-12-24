@@ -69,26 +69,23 @@ button:hover{color:#fffb}dialog{background:white}dialog button:hover{color:#888}
 .links{display:flex;justify-content:space-between;margin-top:18px;border-top:1px solid #ddd;padding-top:14px;font-size:13px}
 @media(max-width:480px){.plus{font-size:12px;padding:6px 9px;margin-right:0}header>button{font-size:13px}header b{font-size:16px}#studio{padding:21px}}
 #track{width:min(54vw,540px);max-width:calc(100vw - 150px);height:52px;position:relative;overflow:visible;touch-action:none;user-select:none;cursor:grab;-webkit-tap-highlight-color:transparent}
-#track:focus-visible{outline:2px solid white;outline-offset:3px;border-radius:6px}
+#track:focus,#track:focus-visible{outline:none;border:none;box-shadow:none}
 #track:active{cursor:grabbing}
-#ruler{position:absolute;inset:0 9px;pointer-events:none}
-#ruler:before,#ruler:after{content:'';position:absolute;left:0;right:-1px;top:17px;height:18px;background:linear-gradient(90deg,white 1.5px,transparent 1.5px) 0 center/var(--spacing) 100%;opacity:.39;border-right:1px solid white}
-#ruler:after{clip-path:inset(0 calc(100% - var(--at)) 0 0);opacity:.88}
-#needle{position:absolute;top:8px;left:var(--at);width:5px;height:36px;border-radius:5px;transform:translateX(-50%);background:white;box-shadow:0 0 10px #fff5;transition:left .2s}
+#ruler{position:absolute;inset:0;width:100%;height:52px;pointer-events:none}
 #scrubTip{display:none;position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);white-space:nowrap;font:12px monospace;background:#10121eee;color:white;padding:8px 13px;border-radius:18px;pointer-events:none}
 .scrubbing #scrubTip,#track:focus-visible #scrubTip{display:block}
-.scrubbing #needle{transition:none;width:7px}
-.scrubbing .cover{transition:transform .09s ease-out,opacity .08s}
+
+.scrubbing .cover{transition:transform .075s linear,opacity .075s linear}
 .scrubbing .cover em,.scrubbing .cover span{transition:none}
 .scrubbing .cover:hover{translate:0}
 .wash:after{content:'';position:absolute;inset:0;opacity:.055;background:var(--pattern);background-size:var(--tile);mask-image:linear-gradient(115deg,black,transparent 48%,#0009)}
 @media(max-width:740px){#track{width:calc(100vw - 150px)}#controls>button{width:44px;height:44px}}
-@media(prefers-reduced-motion:reduce){#needle,.wash,.cover{transition:none!important}}
+@media(prefers-reduced-motion:reduce){.wash,.cover{transition:none!important}}
 </style>
 <header><b>Junjie Wu</b><span>PHOTOGRAPHY</span><button class="plus" onclick="batchLink();studio.showModal()">＋ Upload</button><button onclick="about.showModal()">About ↗</button></header>
 <h1>Photo <span>Journal</span></h1>
 <div id="stage" class="start"></div>
-<div id="controls"><button aria-label="Previous card" onclick="moveByCard(-1)">←</button><div id="track" role="slider" aria-label="Browse photographs" tabindex="0" aria-valuemin="1" aria-valuenow="1"><div id="ruler"><i id="needle"></i></div><output id="scrubTip" aria-hidden="true"></output></div><button aria-label="Next card" onclick="moveByCard(1)">→</button></div>
+<div id="controls"><button aria-label="Previous card" onclick="moveByCard(-1)">←</button><div id="track" role="slider" aria-label="Browse photographs" tabindex="0" aria-valuemin="1" aria-valuenow="1"><canvas id="ruler" aria-hidden="true"></canvas><output id="scrubTip" aria-hidden="true"></output></div><button aria-label="Next card" onclick="moveByCard(1)">→</button></div>
 <footer><span id="count" aria-live="polite"></span><span id="dateText"></span></footer>
 <dialog id="studio" aria-labelledby="studioTitle">
 <button aria-label="Close" onclick="studio.close()">×</button>
@@ -126,11 +123,84 @@ large.ontouchend=e=>{let dx=e.changedTouches[0].clientX-x;if(Math.abs(dx)>55)sho
 let focusIndex=0,startX,blocked=false,lastWheel=0
 const pad=n=>String(n).padStart(2,'0')
 let scrubbing=false,paintTimer
+const rail=document.getElementById('ruler'),ink=rail.getContext('2d')
+const lowMotion=matchMedia('(prefers-reduced-motion: reduce)')
+let width=0,goal=0,head=0,tail=0,frame=0,lastTime=0,dragFraction=0
+function drawRail(time){
+ frame=0
+ if(!width||!photos?.length)return
+ const dt=Math.max(5,Math.min(34,time-lastTime||16))
+ lastTime=time
+ const x=goal*width
+ const ease=ms=>1-Math.exp(-dt/ms)
+ head+= (x-head)*(lowMotion.matches?1:ease(scrubbing?21:48))
+ tail+= (head-tail)*(lowMotion.matches?1:ease(85))
+ tail=head+Math.max(-46,Math.min(46,tail-head))
+ const moving=Math.abs(head-x)+Math.abs(tail-x)>.12
+ if(!moving)tail=head=x
+ const len=Math.abs(head-tail),sign=head>=tail?1:-1
+ const n=photos.length===1?0:Math.min(photos.length-1,Math.max(2,Math.floor(width/8)))
+ ink.clearRect(0,0,width+18,52)
+ ink.fillStyle='#fff'
+ for(let i=0;i<=n;i++){
+   const tick=n?i*width/n:width/2
+   const gap=Math.abs(tick-head)
+   const wave=Math.exp(-((gap/30)**2))
+   const h=7+6*wave
+   ink.globalAlpha=(tick<head ? .78 : .36)*(1-Math.exp(-((gap/7)**2)))
+   ink.beginPath();ink.roundRect(8+tick,26-h,2,h*2,1);ink.fill()
+ }
+ ink.save();ink.translate(9+head,26);ink.scale(sign,1)
+ ink.globalAlpha=1
+ const active=scrubbing||track.matches(':focus-visible')
+ const r=(active?5:3.2)+Math.min(2,len*.08)
+ const h=(active?19:16)-Math.min(10,len*.36)
+ const end=-len-r
+ const stretch=1-Math.exp(-len*.15)
+ const neck=h-r-(h-r-1.6)*stretch
+ ink.beginPath()
+ ink.moveTo(0,-h)
+ ink.quadraticCurveTo(r,-h,r,-h+r)
+ ink.lineTo(r,h-r)
+ ink.quadraticCurveTo(r,h,0,h)
+ ink.bezierCurveTo(-r,h,-r,neck,end,neck)
+ ink.quadraticCurveTo(end-r*stretch,0,end,-neck)
+ ink.bezierCurveTo(-r,-neck,-r,-h,0,-h)
+ ink.closePath();ink.fill();ink.restore()
+ if(moving)frame=requestAnimationFrame(drawRail)
+}
+function aim(p=goal){
+ goal=p
+ if(!frame){lastTime=performance.now();frame=requestAnimationFrame(drawRail)}
+}
+new ResizeObserver(()=>{
+ const scale=Math.min(3,window.devicePixelRatio||1)
+ width=rail.clientWidth-18
+ rail.width=Math.round(rail.clientWidth*scale);rail.height=Math.round(52*scale)
+ ink.setTransform(scale,0,0,scale,0,0)
+ head=tail=goal*width;aim()
+}).observe(rail)
+track.onfocus=track.onblur=()=>aim()
+function placeCover(el,d){
+ const a=Math.abs(d)
+ const shift=27*d+30*Math.max(-1,Math.min(1,d))
+ el.style.cssText='--x:'+shift+'%;--y:'+Math.min(35,a*5+a*a*.52)+'%;--angle:'+d*5+'deg;--s:'+(1-a*.064)+';z-index:'+Math.round(100-10*a)+';opacity:'+Math.min(1,Math.max(0,5-a))
+}
+function offsetCovers(){
+ const n=photos.length,half=Math.floor(n/2)
+ for(const [j,el] of covers){
+   const relative=(j-focusIndex+n+half)%n-half
+   placeCover(el,relative+focusIndex-dragFraction*(n-1))
+ }
+}
 function seek(clientX){
  const box=track.getBoundingClientRect()
  const fraction=Math.max(0,Math.min(1,(clientX-box.left-9)/Math.max(1,box.width-18)))
+ dragFraction=photos.length===1 ? .5 : fraction
+ aim(dragFraction)
  const next=Math.round(fraction*(photos.length-1))
  if(next!==focusIndex){focusIndex=next;arrange()}
+ if(!lowMotion.matches)offsetCovers()
 }
 track.onpointerdown=e=>{
  if(!photos?.length||e.button!==0||!e.isPrimary)return
@@ -157,7 +227,6 @@ track.onkeydown=e=>{
 }
 function build(){
  track.setAttribute('aria-valuemax',photos.length)
- track.style.setProperty('--spacing',100/Math.max(1,Math.min(64,photos.length-1))+'%')
  arrange()
 }
 function createCover(j){
@@ -176,7 +245,7 @@ const covers=new Map()
 function arrange(){
  const n=photos.length,date=photos[focusIndex][2]
  const ratio=n===1 ? 0.5:focusIndex/(n-1)
- track.style.setProperty('--at',(ratio*100)+'%')
+ if(!scrubbing)aim(ratio)
  track.setAttribute('aria-valuenow',focusIndex+1)
  track.setAttribute('aria-valuetext',(focusIndex+1)+' of '+n+', '+date)
  count.textContent=pad(focusIndex+1)+' / '+pad(n)
@@ -188,7 +257,7 @@ function arrange(){
    active.add(j)
    if(!covers.has(j))covers.set(j,createCover(j))
    const el=covers.get(j)
-   el.style.cssText='--x:'+Math.sign(d)*(a?30+27*a:0)+'%;--y:'+Math.min(35,a*5+a*a*.52)+'%;--angle:'+d*5+'deg;--s:'+(1-a*.064)+';z-index:'+(10-a)+';opacity:'+(a>4?0:1)
+   placeCover(el,d)
    el.classList.toggle('side',a>0);el.classList.toggle('right',d>0)
    el.inert=a>4;el.tabIndex=a?-1:0
  }
@@ -201,7 +270,10 @@ function arrange(){
    for(const [j,card] of covers)if(!card.firstChild.hasAttribute('src'))card.firstChild.src=photos[j][0]
    paint(records[focusIndex],center)
  }
- if(scrubbing)paintTimer=setTimeout(update,95);else update()
+ if(scrubbing){
+   if(n<=50)for(const [j,card] of covers)if(!card.firstChild.hasAttribute('src'))card.firstChild.src=photos[j][0]
+   paintTimer=setTimeout(update,95)
+ }else update()
 }
 function moveByCard(d){focusIndex=(focusIndex+d+photos.length)%photos.length;arrange()}
 function choose(j){if(blocked)return;if(j===focusIndex)show(j);else{focusIndex=j;arrange()}}
