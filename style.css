@@ -14,7 +14,7 @@ h1{font-size:clamp(44px,10vw,76px);line-height:1.05;letter-spacing:-.035em;margi
 .lead{font-size:20px;line-height:1.5;max-width:30em;color:var(--muted)}
 .links{display:flex;gap:24px;margin-top:24px}
 header>*:not(.graph){position:relative}
-.graph{position:absolute;right:-20px;top:0;width:340px;max-width:60%;fill:var(--accent);opacity:.28;pointer-events:none}
+.graph{position:absolute;right:-20px;top:-16px;width:300px;max-width:60%;fill:var(--accent);opacity:.28;pointer-events:none}
 .graph path{fill:none;stroke:var(--accent);stroke-width:1}
 section{border-top:1px solid var(--line);padding:40px 0}
 h2.label{margin-bottom:20px}
