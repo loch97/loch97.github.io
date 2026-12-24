@@ -1,1 +1,3 @@
-This is the source code to Jon Barron's public academic website: https://jonbarron.info/. Feel free to clone this code for your own personal use.
+# loch97.github.io
+
+Personal homepage of Junjie Wu. `photography/` is updated automatically by the photo-journal workflow.
