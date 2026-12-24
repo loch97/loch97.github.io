@@ -98,7 +98,7 @@ document.getElementById('batchDate').oninput=batchLink
 document.getElementById('goUpload').onclick=()=>setTimeout(batchLink,200)
 document.getElementById('studio').onclose=()=>document.getElementById('batchDate').value=''
 </script>
-<dialog id="about"><button onclick="about.close()" aria-label="Close">×</button><h2>Junjie Wu</h2>Based in Trento, Italy. A journal of places and passing moments, kept in the order they were photographed.<p>Preview photographs from Unsplash. Dates are illustrative.</p></dialog>
+<dialog id="about"><button onclick="about.close()" aria-label="Close">×</button><h2>Junjie Wu</h2>Based in Trento, Italy. A journal of places and passing moments, kept in the order they were photographed.</dialog>
 <dialog id="viewer"><article><span id="counter"></span><button aria-label="Close" onclick="viewer.close()">×</button></article><img id="large"><article><button aria-label="Previous" onclick="show(pos-1)">←</button><span id="caption"></span><button aria-label="Next" onclick="show(pos+1)">→</button></article></dialog>
 <script src="themes.js"></script>
 <script>
@@ -157,7 +157,7 @@ async function init(){
  if(!records.length){stage.classList.remove('start');stage.style.cssText='display:grid;place-items:center';stage.textContent='No photographs yet';controls.hidden=true;return}
  records.sort((a,b)=>b.date.localeCompare(a.date))
  photos=records.map(p=>[p.file,p.title,p.date.slice(0,10).replaceAll('-','.')])
- document.querySelector('header span').textContent="UNSPLASH DEMO / ’"+records[0].date.slice(2,4)
+ document.querySelector('header span').textContent="PHOTOGRAPHY / ’"+records[0].date.slice(2,4)
  build();requestAnimationFrame(()=>requestAnimationFrame(()=>stage.classList.remove('start')))
 }
 init().catch(()=>{stage.classList.remove('start');stage.textContent='请检查 photos.json，并通过 HTTP 打开此网站。';controls.hidden=true})
