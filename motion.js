@@ -78,3 +78,7 @@ if (menu && menu.showModal) {
     })
   })
 }
+
+// The short year beside the logo follows the visitor's clock; the HTML value is the fallback.
+const year = '’' + String(new Date().getFullYear()).slice(-2)
+document.querySelectorAll('.year').forEach(e => e.textContent = year)
