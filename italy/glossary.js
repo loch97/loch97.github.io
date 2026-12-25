@@ -185,7 +185,14 @@ function italian(sentence) {
     const key = token.toLowerCase().replace("'", "’");
     const translation = glossary.get(key) || extraEnglish[key];
     if (!translation) {
-      fragment.append(token);
+      const mark = token.match(/^\s?[?!.,;:]+/);
+      const last = fragment.lastChild;
+      if (mark && last && last.className === 'word') {
+        const pair = document.createElement('span');
+        pair.className = 'nowrap';
+        pair.append(last, mark[0].trim());
+        fragment.append(pair, token.slice(mark[0].length));
+      } else fragment.append(token);
       continue;
     }
     const button = document.createElement('button');
@@ -199,12 +206,22 @@ function italian(sentence) {
       tip.hidden = true;
       try { localStorage.setItem('lookup-tip-seen','1'); } catch {}
       openDefinition(token, translation, wordDetails[key]);
-      if (window.matchMedia('(max-width:760px)').matches) {
+      if (window.matchMedia('(max-width: 760px), (max-width: 1100px) and (orientation: portrait)').matches) {
         const overlap = button.getBoundingClientRect().bottom - glossaryDialog.getBoundingClientRect().top + 12;
         if (overlap > 0) window.scrollBy(0, overlap);
       }
     };
     fragment.append(button);
+  }
+  // An elided article (l’, dell’) stays on the same line as its noun.
+  for (const word of fragment.querySelectorAll('.word')) {
+    if (!/[’']$/.test(word.textContent)) continue;
+    let next = word.nextSibling;
+    if (!next || next.nodeType !== 1) continue;
+    const pair = document.createElement('span');
+    pair.className = 'nowrap';
+    word.before(pair);
+    pair.append(word, next);
   }
   return fragment;
 }

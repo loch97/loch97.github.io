@@ -100,7 +100,7 @@ q('browse').onclick = () => {
   q('directory').showModal();
 };
 
-const compactLayout = window.matchMedia('(max-width: 760px)');
+const compactLayout = window.matchMedia('(max-width: 760px), (max-width: 1100px) and (orientation: portrait)');
 compactLayout.addEventListener('change', () => {
   if (!compactLayout.matches && q('directory').open) q('directory').close();
 });
