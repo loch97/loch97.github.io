@@ -1,0 +1,59 @@
+:root{--ink:#20281f;--blue:#88432e;--muted:#545b50;--paper:#faf9f5;--line:#cccec2;--tint:#ecece4}
+body{background:var(--paper)}
+header,main{width:min(1440px,96%)}
+header{padding:18px 0;border-color:var(--line)}
+header b,.poster h1,#prompt [lang="it"],#guide-formula,#guide-italian{font-family:Georgia,"Times New Roman",serif;font-weight:400}
+header b{font-style:italic;font-size:1.55rem;letter-spacing:-.05em}
+header span,.poster .meta{font-size:.8rem;letter-spacing:.1em}
+main{padding:24px 0 40px;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:clamp(24px,4vw,70px)}
+.poster{background:#263b38;min-height:clamp(550px,77vh,840px);padding:clamp(22px,3vw,48px);justify-content:flex-end}
+.poster:after{inset:0;height:auto;background:linear-gradient(180deg,#15213838,transparent 28%,transparent 66%,#14233355),url(bologna-portico.webp) 52% center/cover;background-blend-mode:normal}
+.poster .meta{position:absolute;top:2rem;left:clamp(22px,3vw,48px);color:white}
+.poster h1{font-size:clamp(64px,7.7vw,118px);letter-spacing:-.068em;line-height:.91;margin:0 0 20px}
+.poster h1 i{font-weight:400}
+.poster em{border-top:1px solid #ffffff85;padding-top:12px;font:italic 1.15rem Georgia,serif}
+.workspace{border:0;background:transparent}
+nav{gap:28px;border-color:var(--ink)}
+nav button{background:transparent;flex:0 1 auto;padding:0 2px;font:400 clamp(1.5rem,2.4vw,2.3rem) Georgia,serif;letter-spacing:-.045em}
+nav button[aria-pressed=true]{box-shadow:inset 0 -3px var(--ink)}
+.section-bar{background:transparent;padding:16px 0}
+.section-bar select{background:var(--paper);border-color:var(--line);border-radius:4px}
+#status{background:var(--tint);color:var(--ink)}
+article{padding:clamp(20px,3vw,42px) 0}
+#prompt [lang="it"],#guide-formula{font-size:clamp(1.85rem,3.2vw,3.45rem);line-height:1.1;letter-spacing:-.045em}
+.answer{border-width:0 0 1px;margin:0;padding:12px 0;gap:16px}
+#choices{border-top:1px solid var(--line);margin-top:22px}
+.choice{background:transparent;border:1px solid #aeb3a4;border-radius:50%;min-width:42px}
+.choice:hover:enabled{background:var(--ink);color:white}
+.answer [lang="it"]{font-size:clamp(1.1rem,1.6vw,1.45rem);font-weight:450}
+#feedback:not(:empty),.word.looked-up,.word:focus-visible{background:var(--tint);color:var(--ink)}
+@media(max-width:760px){
+header,main{width:calc(100% - 32px)}
+header{padding:12px 0;margin:0 auto}
+main{padding:14px 0 30px}
+.poster{position:relative;top:auto;min-height:155px;padding:18px}
+.poster:after{background-position:center,center 66%}
+.poster .meta{position:static;font-size:.75rem}
+.poster h1{margin:8px 0;font-size:clamp(38px,9vw,62px);max-width:100%}
+.poster em{align-self:flex-start;border:0;padding:0;font-size:.9rem}
+.workspace{margin-top:12px}
+.section-bar{padding:4px 0}
+article{padding:18px 0}
+.answer{padding:8px 0}
+}
+
+.poster{background:#172a38}
+.poster .meta{background:#192c38;color:#fff4d8;padding:.35em .65em;align-self:flex-start}
+@media(max-width:760px){.poster:after{background-image:linear-gradient(90deg,#172433cc,transparent 75%),url(bologna-portico.webp)}}
+@media(prefers-reduced-motion:no-preference){
+ .poster:after{animation:unfold 920ms cubic-bezier(.16,.76,.17,1) both}
+ .poster:before{content:"";position:absolute;inset:0;background:#c14e27;z-index:-1;animation:ink-pass 920ms cubic-bezier(.45,0,.2,1) both}
+ .poster h1{animation:title-print 700ms 170ms cubic-bezier(.16,.8,.2,1) both}
+ .answer{animation:answer-in 320ms cubic-bezier(.2,.8,.2,1) backwards}
+ .answer:nth-child(2){animation-delay:55ms}
+ .answer:nth-child(3){animation-delay:110ms}
+ @keyframes unfold{from{clip-path:polygon(0 0,0 0,0 0,0 100%);transform:scale(1.07)}to{clip-path:polygon(0 0,100% 0,100% 100%,0 100%);transform:none}}
+ @keyframes ink-pass{from{transform:translateX(-100%)}40%{transform:none}to{transform:translateX(100%)}}
+ @keyframes title-print{from{clip-path:inset(0 0 100%);transform:translateY(16px)}to{clip-path:inset(0);transform:none}}
+ @keyframes answer-in{from{opacity:0;transform:translateX(13px)}to{opacity:1;transform:none}}
+}
