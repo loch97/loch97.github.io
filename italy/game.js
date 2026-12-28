@@ -224,7 +224,7 @@ q('glossary').close();
 q('next').hidden=true;
 q('skip').hidden=true;
 q('save').textContent=stored?'':'This browser could not save your progress';
-q('level').textContent=s===3 ? state.topic : sc[0];
+q('level').textContent=s===3 ? state.topic : '';
 q('grammar-controls').hidden = s !== grammarScene;
 q('grammar-guide').hidden = true;
 q('exercise').hidden = false;

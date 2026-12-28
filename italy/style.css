@@ -18,12 +18,11 @@ header b{font-size:17px;font-weight:700;letter-spacing:-.03em}
 header .title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .theme{width:44px;height:44px;margin-right:-12px;flex:none;border:0;background:none;display:grid;place-items:center}
 .theme i{width:16px;height:16px;border-radius:50%;border:2px solid var(--ink);background:linear-gradient(90deg,var(--ink) 50%,transparent 50%)}
-.meta,.section-bar label{color:var(--muted);font:500 12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.06em}
+.meta,.section-bar label{color:var(--muted);font-size:13px}
 
 main{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);align-items:start;padding-block:24px 40px}
 .poster{position:sticky;top:24px;isolation:isolate;overflow:hidden;height:min(720px,calc(100dvh - 104px));min-height:320px;padding:32px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;color:#fff;background:#172a38}
 .poster:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(transparent 45%,#101c2acc),url(bologna-portico.webp) 52% center/cover}
-.poster .meta{position:absolute;top:24px;left:24px;padding:4px 8px;background:#192c38;color:#fff4d8}
 .poster h1{margin:0 0 16px;font-size:clamp(40px,6vw,80px);font-weight:800;line-height:1.05;letter-spacing:-.035em}
 .poster h1 i{font-style:normal}
 .poster em{font-style:normal;font-size:15px;opacity:.9}
@@ -89,10 +88,8 @@ header,main{width:min(720px,100%);padding-inline:16px}
 main{display:block;padding-block:12px 32px}
 .poster{position:relative;top:auto;height:clamp(160px,30vw,260px);min-height:0;padding:16px 18px}
 .poster:after{background:linear-gradient(90deg,#101c2ad9,#101c2a33 80%),url(bologna-portico.webp) center 66%/cover}
-.poster .meta{position:static;margin-bottom:8px}
 .poster h1{margin:0 0 4px;font-size:clamp(30px,8vw,48px)}
 .poster h1 br{display:none}
-.poster h1 i:before{content:" "}
 .poster em{font-size:14px}
 .workspace{margin-top:8px}
 .section-bar{flex-wrap:nowrap;padding:4px 0}
@@ -108,7 +105,6 @@ body:has(#glossary[open]){padding-bottom:45dvh}
 @media (orientation:landscape) and (max-height:500px){
 .poster{height:calc(100dvh - 32px);min-height:0;top:16px;padding:18px}
 .poster h1{font-size:34px}
-.poster .meta{top:12px;left:12px}
 }
 
 @media (prefers-reduced-motion:no-preference){
@@ -126,3 +122,4 @@ button,.answer{transition:background-color .15s,color .15s}
 @keyframes title-print{from{opacity:0;translate:0 16px}}
 @keyframes answer-in{from{opacity:0;translate:13px 0}}
 }
+#location,#level:empty{display:none}
