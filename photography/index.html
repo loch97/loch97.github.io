@@ -97,8 +97,11 @@ button:hover{color:#fffb}dialog{background:white}dialog button:hover{color:#888}
 #caption{display:grid;text-align:center;gap:5px;overflow-wrap:anywhere}
 #caption small{color:white;font:14px Inter}
 #viewer img{height:min(74dvh,calc(100dvh - 156px))}
+header b a{color:inherit;text-decoration:none}
+header>button{margin-left:auto}
+#about .owner{display:block;margin-top:20px;padding:0;font-size:13px;color:#666;text-decoration:underline}
 </style>
-<header><b>Loch</b><span>PHOTOGRAPHY</span><button class="plus" onclick="openStudio()">＋ Upload</button><button onclick="about.showModal()">About ↗</button></header>
+<header><b><a class="home" href="/" title="Back to homepage">Loch</a></b><span>PHOTOGRAPHY</span><button onclick="about.showModal()">About ↗</button></header>
 <h1>Photo <span>Journal</span></h1>
 <div id="stage" class="start"></div>
 <div id="controls"><button aria-label="Previous card" onclick="moveByCard(-1)">←</button><div id="track" role="slider" aria-label="Browse photographs" tabindex="0" aria-valuemin="1" aria-valuenow="1"><canvas id="ruler" aria-hidden="true"></canvas><output id="scrubTip" aria-hidden="true"></output></div><button aria-label="Next card" onclick="moveByCard(1)">→</button></div>
@@ -188,7 +191,7 @@ clearPlace.onchange=()=>{placeName.disabled=clearPlace.checked;batchLink()}
 goUpload.onclick=()=>setTimeout(()=>{resetTag();batchLink()},250)
 studio.onclose=()=>{batchDate.value=placeName.value='';clearPlace.checked=false;placeName.disabled=false}
 </script>
-<dialog id="about"><button onclick="about.close()" aria-label="Close">×</button><h2>Loch</h2>A photo journal of places and passing moments. Newest first.</dialog>
+<dialog id="about"><button onclick="about.close()" aria-label="Close">×</button><h2>Loch</h2>A photo journal of places and passing moments. Newest first.<button class="owner" onclick="about.close();openStudio()">Owner upload</button></dialog>
 <dialog id="viewer"><article><span id="counter"></span><button aria-label="Close" onclick="viewer.close()">×</button></article><img id="large"><article><button aria-label="Previous" onclick="show(pos-1)">←</button><span id="caption"></span><button aria-label="Next" onclick="show(pos+1)">→</button></article></dialog>
 <script src="themes.js?v=3"></script>
 <script>
