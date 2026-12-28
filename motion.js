@@ -105,3 +105,9 @@ if (toggle) {
   system.addEventListener('change', sync)
   sync()
 }
+
+// The photo card shows the newest picture, whatever the gallery sync has published.
+const cover = document.querySelector('#photo-cover')
+if (cover) fetch('/photography/photos.json').then(r => r.json()).then(list => {
+  cover.style.backgroundImage = `url("/photography/${encodeURIComponent(list[0].file)}")`
+}).catch(() => {})

@@ -14,15 +14,13 @@ a{color:inherit;text-decoration:none}
 .brand span{color:var(--soft);font-weight:400}
 .pill{display:inline-block;border:1px solid var(--line);border-radius:30px;padding:5px 14px;font-size:13px}
 .pill.solid{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-header{display:grid;grid-template-columns:auto 250px 1fr;gap:12px;height:calc(100svh - 56px);min-height:540px;max-height:900px;padding:12px}
-.title{display:flex;align-items:center;gap:6px}
-h1{writing-mode:vertical-rl;transform:rotate(180deg);font-weight:700;font-size:min(calc((100svh - 100px)/8),84px);line-height:1;letter-spacing:-.04em;white-space:nowrap;padding:0 8px}
-.column{display:flex;flex-direction:column;gap:6px}
-.box{border:1px solid var(--line);padding:10px 12px}
-footer a:hover{color:var(--blue)}
-.fact{flex:1;color:var(--ink);display:flex;flex-direction:column;justify-content:space-between}
-.fact b{color:var(--blue);font:500 56px/1 Inter,system-ui,sans-serif;letter-spacing:-.05em;align-self:flex-end}
-@media (max-width:860px){.fact b{display:none}}
+header{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,56px);align-items:center;max-width:1280px;margin:0 auto;padding:16px 24px;height:calc(100svh - 56px);min-height:520px;max-height:760px}
+header .graph{align-self:stretch}
+h1{font-weight:700;font-size:clamp(48px,7vw,92px);line-height:1;letter-spacing:-.045em;margin:12px 0 20px}
+.lead{font-size:clamp(18px,1.7vw,22px);line-height:1.45;max-width:26em}
+.latest{display:block;margin-top:32px;padding:14px 0 0;border-top:1px solid var(--line)}
+.latest b{display:block;font-weight:600;line-height:1.4;margin-top:4px}
+.latest:hover b{color:var(--blue)}
 .graph{background:var(--wash);min-width:0;min-height:0}
 .graph svg{display:block;width:100%;height:100%}
 .graph line,.graph .trunk{fill:none;stroke:var(--blue);stroke-width:.7;opacity:.4}
@@ -43,8 +41,7 @@ footer a:hover{color:var(--blue)}
 .pulse{opacity:.9}
 h1 span{display:inline-block;animation:rise .9s cubic-bezier(.2,.8,.2,1) backwards}
 h1 span+span{animation-delay:.12s}
-.box{animation:rise .7s cubic-bezier(.2,.8,.2,1) backwards}
-.box:nth-child(2){animation-delay:.1s}.box:nth-child(3){animation-delay:.2s}
+.intro>*:not(h1){animation:rise .7s cubic-bezier(.2,.8,.2,1) .2s backwards}
 @keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes fade{from{opacity:0}}
 @keyframes blink{50%{opacity:.25}}
@@ -55,7 +52,7 @@ h1 span+span{animation-delay:.12s}
 .js section>h2+*{transition-delay:.15s}
 .js section.in>*{opacity:1;translate:none}
 main{max-width:908px;margin:0 auto;padding:0 24px}
-section{padding:96px 0 0;scroll-margin-top:0}
+section{padding:72px 0 0;scroll-margin-top:0}
 h2{font-weight:700;font-size:clamp(34px,6vw,64px);line-height:1.1;letter-spacing:-.035em;margin-bottom:20px}
 .panel{display:block;background:var(--panel);border:1px solid var(--line);padding:24px}
 a.panel{transition:border-color .25s,box-shadow .25s,transform .25s}
@@ -65,19 +62,17 @@ h3::before{content:'▪';margin-right:8px}
 .panel p{color:var(--soft)}
 .panel b{color:var(--ink);font-weight:600}
 .panel .big{color:var(--ink);font-size:clamp(20px,2.6vw,28px);line-height:1.35;letter-spacing:-.02em}
-.cols{display:grid;gap:14px;margin-top:20px}
+.cols{display:grid;gap:14px}
 a.panel>p+.pill{margin-top:20px}
 .stack{display:grid;gap:12px}
 .rows>div{display:grid;grid-template-columns:130px 1fr;gap:16px;padding:14px 0}
 .rows>div+div{border-top:1px solid var(--line)}
 footer{display:flex;justify-content:space-between;margin:96px 24px 0;padding:24px 0 40px;border-top:1px solid var(--line)}
 @media (max-width:860px){
-header{display:flex;flex-direction:column;height:auto;max-height:none}
-.title{display:block;padding:32px 4px 16px}
-h1{writing-mode:horizontal-tb;transform:none;padding:0}
-h1{font-size:clamp(40px,12vw,68px)}
-.graph{order:2;aspect-ratio:640/560}
-.column{order:3}
+header{display:block;height:auto;max-height:none;padding:12px}
+.intro{padding:28px 4px 20px}
+h1{font-size:clamp(44px,13vw,80px)}
+.graph{aspect-ratio:640/560}
 main{padding:0 12px}
 section{padding-top:64px}
 footer{margin:64px 12px 0}
@@ -118,3 +113,23 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 :root[data-theme=dark] .theme i{rotate:180deg}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .theme i{rotate:180deg}}
 @media (max-width:420px){.top{gap:14px;padding:0 14px}}
+
+.list{border-top:1px solid var(--line)}
+.pub{display:grid;grid-template-columns:110px minmax(0,1fr) 24px;gap:16px;align-items:start;padding:20px 0;border-bottom:1px solid var(--line)}
+.pub h3{font-size:18px;margin:0 0 4px}
+.pub h3::before{content:none}
+.pub p{color:var(--soft);font-size:15px}
+.pub p b{color:var(--ink);font-weight:600}
+.pub .go{color:var(--blue);text-align:right;transition:translate .2s}
+.pub:hover h3{color:var(--blue)}
+.pub:hover .go{translate:3px -3px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.tile p{color:var(--soft)}
+.tile h3{margin:14px 0 2px}
+.tile h3::before{content:none}
+.cover{display:block;aspect-ratio:3/2;background:var(--wash) center/cover;transition:scale .3s}
+.cover.italy{background-image:url(/italy/bologna-portico.webp)}
+.tile{overflow:hidden}
+.tile:hover h3{color:var(--blue)}
+.tile:hover .cover{scale:1.02}
+@media (max-width:620px){.duo{grid-template-columns:1fr}.pub{grid-template-columns:minmax(0,1fr) 24px}.pub>.mono{grid-column:1/-1;margin-bottom:-12px}}
