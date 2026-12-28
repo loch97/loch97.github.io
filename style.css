@@ -16,7 +16,7 @@ a{color:inherit;text-decoration:none}
 .pill.solid{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 header{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,56px);align-items:center;max-width:1280px;margin:0 auto;padding:16px 24px;height:calc(100svh - 56px);min-height:520px;max-height:760px}
 header .graph{align-self:stretch}
-h1{font-weight:700;font-size:clamp(48px,7vw,92px);line-height:1;letter-spacing:-.045em;margin:12px 0 20px}
+h1{font-weight:700;font-size:clamp(48px,7vw,92px);line-height:1;letter-spacing:-.045em;margin:0 0 20px}
 .lead{font-size:clamp(18px,1.7vw,22px);line-height:1.45;max-width:26em}
 .latest{display:block;margin-top:32px;padding:14px 0 0;border-top:1px solid var(--line)}
 .latest b{display:block;font-weight:600;line-height:1.4;margin-top:4px}
@@ -132,4 +132,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .tile{overflow:hidden}
 .tile:hover h3{color:var(--blue)}
 .tile:hover .cover{scale:1.02}
-@media (max-width:620px){.duo{grid-template-columns:1fr}.pub{grid-template-columns:minmax(0,1fr) 24px}.pub>.mono{grid-column:1/-1;margin-bottom:-12px}}
+@media (max-width:620px){.duo{grid-template-columns:1fr}.pub{grid-template-columns:minmax(0,1fr) 24px}.pub>.meta{grid-column:1/-1;margin-bottom:-12px}}
+.meta{color:var(--soft);font-size:14px}
+.role{color:var(--soft);margin-top:14px}
